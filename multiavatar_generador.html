@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Generador Multiavatar</title>
+<script src="https://cdn.jsdelivr.net/npm/@multiavatar/multiavatar/multiavatar.min.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:22px;background:linear-gradient(135deg,#edf2ff,#f8edff);font-family:Arial,sans-serif;color:#25243a}
+.app{width:min(100%,520px);padding:30px;background:white;border:1px solid #e5e2f2;border-radius:24px;box-shadow:0 18px 55px #39305a18;text-align:center}
+.eyebrow{font-size:12px;font-weight:bold;letter-spacing:2px;color:#7566b5;text-transform:uppercase}h1{margin:10px 0;font-size:clamp(27px,6vw,36px)}
+.intro{color:#66647a;line-height:1.5;margin:0 auto 24px;max-width:390px}.controls{display:flex;gap:9px}
+input{min-width:0;flex:1;padding:14px 15px;border:1px solid #d8d4e8;border-radius:12px;font-size:16px}
+button{border:0;border-radius:12px;padding:14px 18px;background:#7564bd;color:white;font-size:15px;font-weight:bold;cursor:pointer}button:hover{background:#5e4da7}
+.result{margin:24px auto 0;min-height:240px;display:grid;place-items:center;background:#f8f7fc;border:1px dashed #d8d3eb;border-radius:18px;padding:18px}
+#avatar{width:min(100%,230px);aspect-ratio:1;display:grid;place-items:center}#avatar svg{width:100%;height:100%}
+.actions{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin-top:16px}.actions button{background:#ece9f8;color:#4d427d}.actions button:hover{background:#ddd7f2}
+#message{min-height:18px;margin:12px 0 0;color:#a04444;font-size:13px}footer{margin-top:22px;color:#8a879a;font-size:12px}footer a{color:#7564bd}
+@media(max-width:430px){.app{padding:23px 17px}.controls{flex-direction:column}.controls button{width:100%}}
+</style></head>
+<body><main class="app">
+<div class="eyebrow">Avatar creator</div><h1>Generador Multiavatar</h1>
+<p class="intro">Escribe un nombre o una palabra y crea un avatar. Prueba distintos nombres para obtener diseños diferentes.</p>
+<div class="controls"><input id="name" type="text" maxlength="80" placeholder="Ej. Binx Bond" value="Binx Bond" aria-label="Nombre para generar el avatar"><button id="generate" type="button">Generar</button></div>
+<section class="result" aria-live="polite"><div id="avatar" aria-label="Avatar generado"></div></section>
+<div class="actions"><button id="download" type="button">Descargar SVG</button><button id="random" type="button">Nombre aleatorio</button></div>
+<p id="message"></p><footer>Generado con <a href="https://github.com/multiavatar/Multiavatar" target="_blank" rel="noopener">Multiavatar</a> · Proyecto de prueba</footer>
+</main>
+<script>
+const nameInput=document.getElementById('name'),avatarBox=document.getElementById('avatar'),message=document.getElementById('message');let currentSvg='';
+function generateAvatar(){const value=nameInput.value.trim();if(!value){message.textContent='Escribe un nombre primero.';return}
+if(typeof multiavatar!=='function'){message.textContent='No se pudo cargar Multiavatar. Comprueba tu conexión a internet y recarga la página.';return}
+try{currentSvg=multiavatar(value);avatarBox.innerHTML=currentSvg;message.textContent=''}catch(error){message.textContent='Ocurrió un error al generar el avatar. Inténtalo de nuevo.'}}
+document.getElementById('generate').addEventListener('click',generateAvatar);
+nameInput.addEventListener('keydown',event=>{if(event.key==='Enter')generateAvatar()});
+document.getElementById('download').addEventListener('click',()=>{if(!currentSvg)return;const blob=new Blob([currentSvg],{type:'image/svg+xml;charset=utf-8'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='mi-multiavatar.svg';link.click();URL.revokeObjectURL(url)});
+document.getElementById('random').addEventListener('click',()=>{const words=['Luna','Pixel','Nube','Mango','Nova','Coco','Kiwi','Sol'];nameInput.value=words[Math.floor(Math.random()*words.length)]+' '+words[Math.floor(Math.random()*words.length)]+' '+Math.floor(10+Math.random()*90);generateAvatar()});
+generateAvatar();
+</script></body></html>
